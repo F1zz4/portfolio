@@ -394,7 +394,8 @@
   <script>
     // =========================================================================
     // PORTFOLIO_CONFIG — LOCAL .MP4 FILES FOR GITHUB PAGES (INLINE PLAYBACK)
-    // Положи 4 файла в папку videos/ рядом с index.html:
+    // Положи файлы в папку videos/ рядом с index.html:
+    //   videos/showreel.mp4
     //   videos/motion.mp4
     //   videos/vfx.mp4
     //   videos/sfx.mp4
@@ -413,6 +414,14 @@
         googleDrive: "https://drive.google.com/drive/folders/1civwgRyWPNo6WX-ptnlajgsEZoP_h4ZU?usp=sharing"
       },
       videos: [
+        {
+          title: "Edit. Motion. Sound. Color.",
+          tag: "Showreel",
+          duration: "",
+          description: "A quick look at my best cuts, custom animations, and sound design across vlogs, gaming, and short-form.",
+          videoUrl: "videos/showreel.mp4",
+          thumbnailUrl: ""
+        },
         {
           title: "Dynamic YouTube Motion Intro",
           tag: "Motion Graphics",
@@ -602,6 +611,9 @@
       slide.className = 'orbital-slide w-full';
 
       const posterAttr = item.thumbnailUrl ? `poster="${item.thumbnailUrl}"` : '';
+      const durationBadgeHtml = item.duration
+        ? `<span class="duration-badge absolute bottom-4 right-5 px-2.5 py-1 rounded-md bg-black/80 border border-white/15 text-[11px] font-medium text-white/85">${item.duration}</span>`
+        : '';
 
       slide.innerHTML = `
         <div class="flex items-center justify-between gap-3 mb-4 px-1">
@@ -634,9 +646,7 @@
               </svg>
             </div>
 
-            <span class="duration-badge absolute bottom-4 right-5 px-2.5 py-1 rounded-md bg-black/80 border border-white/15 text-[11px] font-medium text-white/85">
-              ${item.duration}
-            </span>
+            ${durationBadgeHtml}
           </button>
         </div>
 
