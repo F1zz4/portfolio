@@ -28,8 +28,8 @@
       overflow-x: hidden;
       background-size: 56px 56px;
       background-image:
-        linear-gradient(to right, rgba(167, 139, 250, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(167, 139, 250, 0.045) 1px, transparent 1px);
+        linear-gradient(to right, rgba(167, 139, 250, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(167, 139, 250, 0.05) 1px, transparent 1px);
     }
 
     /* Perspective floor grid on Hero */
@@ -50,14 +50,50 @@
     /* Ambient violet glow + soft vignette */
     .violet-ambient {
       background:
-        radial-gradient(circle at 50% 18%, rgba(124, 58, 237, 0.16) 0%, transparent 52%),
-        radial-gradient(circle at 50% 50%, transparent 40%, rgba(3, 3, 5, 0.9) 100%);
+        radial-gradient(circle at 50% 14%, rgba(124, 58, 237, 0.18) 0%, transparent 46%),
+        radial-gradient(circle at 50% 86%, rgba(124, 58, 237, 0.14) 0%, transparent 52%),
+        radial-gradient(circle at 50% 50%, transparent 42%, rgba(3, 3, 5, 0.92) 100%);
       pointer-events: none;
+    }
+
+    /* Compact B&W grid + ultra-soft gradient matched to the Showreel video height */
+    .showreel-stage {
+      position: relative;
+    }
+    .showreel-stage::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 62%;
+      width: 100vw;
+      height: 580px;
+      transform: translate(-50%, -50%);
+      background-color: transparent;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 42% 46% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0.12) 66%, transparent 92%);
+      -webkit-mask-image: radial-gradient(ellipse 42% 46% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0.12) 66%, transparent 92%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .showreel-stage::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 62%;
+      width: 100vw;
+      height: 580px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse 42% 46% at 50% 50%, rgba(255, 255, 255, 0.06) 0%, rgba(16, 16, 18, 0.55) 36%, rgba(10, 8, 16, 0.22) 65%, rgba(5, 5, 7, 0) 92%);
+      pointer-events: none;
+      z-index: 0;
     }
 
     .pixel-ghost {
       image-rendering: pixelated;
-      filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.65));
+      filter: drop-shadow(0 0 28px rgba(139, 92, 246, 0.58));
     }
 
     @keyframes cursorBlink {
@@ -87,7 +123,7 @@
       position: relative;
       border-radius: 24px / 30px;
       overflow: hidden;
-      background: #09090d;
+      background: #0c0c11;
       border: 1px solid rgba(167, 139, 250, 0.22);
       box-shadow:
         0 24px 60px -18px rgba(0, 0, 0, 0.92),
@@ -100,7 +136,7 @@
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.52) 100%);
+      background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.45) 100%);
       pointer-events: none;
     }
     .fisheye-frame:hover {
@@ -109,6 +145,22 @@
         0 30px 72px -16px rgba(0, 0, 0, 0.95),
         0 0 44px -8px rgba(124, 58, 237, 0.36),
         inset 0 0 48px rgba(167, 139, 250, 0.08);
+    }
+
+    /* Monochrome frame specifically for Showreel */
+    .fisheye-frame-bw {
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 28px 70px -16px rgba(0, 0, 0, 0.95),
+        0 0 42px -12px rgba(255, 255, 255, 0.12),
+        inset 0 0 32px rgba(255, 255, 255, 0.04);
+    }
+    .fisheye-frame-bw:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow:
+        0 32px 76px -14px rgba(0, 0, 0, 0.98),
+        0 0 52px -10px rgba(255, 255, 255, 0.2),
+        inset 0 0 44px rgba(255, 255, 255, 0.06);
     }
 
     video.inline-showcase-video::-webkit-media-controls-fullscreen-button,
@@ -136,7 +188,7 @@
   <!-- Top Navigation -->
   <header class="fixed top-0 left-0 right-0 z-40 px-5 md:px-12 py-4 flex items-center justify-between pointer-events-none">
     <a href="#top" class="pointer-events-auto inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0a0a0f]/80 border border-violet-400/25 backdrop-blur-md text-xs font-semibold tracking-wider uppercase text-white/95 hover:border-violet-400/50 transition">
-      <img src="logo.png" alt="Fizzy" class="w-4 h-4 object-contain pixel-ghost" />
+      <img data-ghost-logo src="logo.png" alt="Fizzy" class="w-4 h-4 object-contain pixel-ghost" />
       <span>Fizzy</span>
     </a>
 
@@ -156,14 +208,14 @@
     </nav>
   </header>
 
-  <!-- SECTION 1: HERO (Logo + Nick + Profession) -->
+  <!-- SECTION 1: HERO (Large Frameless Ghost Logo + Nick + Profession) -->
   <section id="top" class="relative min-h-screen flex flex-col items-center justify-center text-center px-5 pt-20 pb-12 overflow-hidden">
     <div class="hero-perspective-grid"></div>
 
     <div class="relative z-10 flex flex-col items-center max-w-3xl mx-auto">
-      <!-- Logo Avatar -->
-      <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-[#08080d] border border-violet-400/35 shadow-[0_0_45px_rgba(124,58,237,0.42),inset_0_0_24px_rgba(124,58,237,0.22)] flex items-center justify-center mb-8 transition-transform duration-300 hover:scale-105">
-        <img src="logo.png" alt="Fizzy Logo" class="w-18 h-18 sm:w-20 sm:h-20 object-contain pixel-ghost" />
+      <!-- Large Frameless Ghost Logo -->
+      <div class="mb-6 transition-transform duration-300 hover:scale-105">
+        <img data-ghost-logo src="logo.png" alt="Fizzy Logo" class="w-56 h-56 sm:w-64 sm:h-64 object-contain pixel-ghost" />
       </div>
 
       <!-- Nick + Profession Badge -->
@@ -206,9 +258,9 @@
   <main class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 space-y-28 sm:space-y-36 pb-24">
 
     <!-- SECTION 2: SHOWREEL -->
-    <section id="showreel" class="pt-12 scroll-mt-20">
-      <div class="flex flex-col items-center text-center mb-10">
-        <span class="px-5 py-2 rounded-full bg-violet-500/10 border border-violet-400/25 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-violet-300 shadow-[0_0_24px_rgba(124,58,237,0.18)]">
+    <section id="showreel" class="showreel-stage pt-12 scroll-mt-20">
+      <div class="relative z-10 flex flex-col items-center text-center mb-10">
+        <span class="px-5 py-2 rounded-full bg-white/[0.06] border border-white/20 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-white/90">
           Showreel
         </span>
         <p class="mt-4 max-w-xl text-xs sm:text-sm text-white/55">
@@ -216,11 +268,13 @@
         </p>
       </div>
 
-      <div class="max-w-4xl mx-auto">
-        <div class="fisheye-frame w-full aspect-video relative group" data-video-container>
+      <div class="relative z-10 max-w-4xl mx-auto">
+        <div class="fisheye-frame fisheye-frame-bw w-full aspect-video relative group" data-video-container>
           <video
-            class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+            id="vid-showreel"
+            class="inline-showcase-video w-full h-full object-cover bg-[#0e0e11] block cursor-pointer"
             src="videos/showreel.mp4"
+            poster=""
             preload="metadata"
             playsinline
             disablepictureinpicture
@@ -229,8 +283,8 @@
           ></video>
 
           <button type="button" aria-label="Play Showreel"
-            class="video-play-overlay absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/25 hover:bg-black/15 transition cursor-pointer">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-violet-950/75 border border-violet-300/45 backdrop-blur-md flex items-center justify-center shadow-[0_0_32px_rgba(124,58,237,0.5)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-violet-600/60">
+            class="video-play-overlay absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/20 hover:bg-black/10 transition cursor-pointer">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-neutral-900/80 border border-white/35 backdrop-blur-md flex items-center justify-center shadow-[0_0_32px_rgba(255,255,255,0.18)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-white/20">
               <svg class="w-7 h-7 text-white translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z"/>
               </svg>
@@ -253,8 +307,10 @@
         <article class="flex flex-col">
           <div class="fisheye-frame w-full aspect-video relative group" data-video-container>
             <video
-              class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+              id="vid-motion"
+              class="inline-showcase-video w-full h-full object-cover bg-[#0c0c11] block cursor-pointer"
               src="videos/motion.mp4"
+              poster=""
               preload="metadata"
               playsinline
               disablepictureinpicture
@@ -286,8 +342,10 @@
         <article class="flex flex-col">
           <div class="fisheye-frame w-full aspect-video relative group" data-video-container>
             <video
-              class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+              id="vid-vfx"
+              class="inline-showcase-video w-full h-full object-cover bg-[#0c0c11] block cursor-pointer"
               src="videos/vfx.mp4"
+              poster=""
               preload="metadata"
               playsinline
               disablepictureinpicture
@@ -319,8 +377,10 @@
         <article class="flex flex-col">
           <div class="fisheye-frame w-full aspect-video relative group" data-video-container>
             <video
-              class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+              id="vid-sfx"
+              class="inline-showcase-video w-full h-full object-cover bg-[#0c0c11] block cursor-pointer"
               src="videos/sfx.mp4"
+              poster=""
               preload="metadata"
               playsinline
               disablepictureinpicture
@@ -352,8 +412,10 @@
         <article class="flex flex-col">
           <div class="fisheye-frame w-full aspect-video relative group" data-video-container>
             <video
-              class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+              id="vid-vlog"
+              class="inline-showcase-video w-full h-full object-cover bg-[#0c0c11] block cursor-pointer"
               src="videos/vlog.mp4"
+              poster=""
               preload="metadata"
               playsinline
               disablepictureinpicture
@@ -395,8 +457,10 @@
         <article class="flex flex-col">
           <div class="fisheye-frame w-full aspect-[9/16] relative group" data-video-container>
             <video
-              class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+              id="vid-reel1"
+              class="inline-showcase-video w-full h-full object-cover bg-[#0c0c11] block cursor-pointer"
               src="videos/reel1.mp4"
+              poster=""
               preload="metadata"
               playsinline
               loop
@@ -423,8 +487,10 @@
         <article class="flex flex-col">
           <div class="fisheye-frame w-full aspect-[9/16] relative group" data-video-container>
             <video
-              class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+              id="vid-reel2"
+              class="inline-showcase-video w-full h-full object-cover bg-[#0c0c11] block cursor-pointer"
               src="videos/reel2.mp4"
+              poster=""
               preload="metadata"
               playsinline
               loop
@@ -605,6 +671,98 @@
   </div>
 
   <script>
+    // Strip white background from logo.png automatically on canvas
+    (function makeGhostTransparent() {
+      const img = new Image();
+      img.src = "logo.png";
+      img.onload = () => {
+        try {
+          const w = img.naturalWidth, h = img.naturalHeight;
+          const origCanvas = document.createElement("canvas");
+          origCanvas.width = w;
+          origCanvas.height = h;
+          const octx = origCanvas.getContext("2d");
+          octx.drawImage(img, 0, 0);
+          const od = octx.getImageData(0, 0, w, h).data;
+
+          const visited = new Uint8Array(w * h);
+          const queue = new Int32Array(w * h);
+          let head = 0, tail = 0;
+          const push = (x, y) => {
+            if (x < 0 || y < 0 || x >= w || y >= h) return;
+            const idx = y * w + x;
+            if (visited[idx]) return;
+            const p = idx * 4;
+            const minC = Math.min(od[p], od[p + 1], od[p + 2]);
+            const maxC = Math.max(od[p], od[p + 1], od[p + 2]);
+            if (minC > 228 && (maxC - minC) < 25) {
+              visited[idx] = 1;
+              queue[tail++] = idx;
+            }
+          };
+          for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+          for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+
+          while (head < tail) {
+            const cur = queue[head++];
+            const cx = cur % w;
+            const cy = (cur - cx) / w;
+            push(cx + 1, cy);
+            push(cx - 1, cy);
+            push(cx, cy + 1);
+            push(cx, cy - 1);
+          }
+
+          const outCanvas = document.createElement("canvas");
+          outCanvas.width = w;
+          outCanvas.height = h;
+          const ctx = outCanvas.getContext("2d");
+          const outData = ctx.createImageData(w, h);
+          const ed = outData.data;
+
+          for (let i = 0; i < w * h; i++) {
+            const p = i * 4;
+            ed[p] = od[p];
+            ed[p + 1] = od[p + 1];
+            ed[p + 2] = od[p + 2];
+            if (visited[i]) {
+              ed[p + 3] = 0;
+            } else {
+              const minC = Math.min(od[p], od[p + 1], od[p + 2]);
+              const maxC = Math.max(od[p], od[p + 1], od[p + 2]);
+              if (minC > 215 && (maxC - minC) < 35) {
+                ed[p + 3] = Math.max(0, Math.min(255, (255 - minC) * 6));
+              } else {
+                ed[p + 3] = od[p + 3];
+              }
+            }
+          }
+          ctx.putImageData(outData, 0, 0);
+          const cleanUrl = outCanvas.toDataURL("image/png");
+          document.querySelectorAll("[data-ghost-logo]").forEach((el) => {
+            el.src = cleanUrl;
+          });
+        } catch (e) {}
+      };
+    })();
+
+    const VIDEO_MEDIA = {
+      "vid-showreel": { src: "videos/showreel.mp4", poster: "" },
+      "vid-motion":   { src: "videos/motion.mp4",   poster: "" },
+      "vid-vfx":      { src: "videos/vfx.mp4",      poster: "" },
+      "vid-sfx":      { src: "videos/sfx.mp4",      poster: "" },
+      "vid-vlog":     { src: "videos/vlog.mp4",     poster: "" },
+      "vid-reel1":    { src: "videos/reel1.mp4",    poster: "" },
+      "vid-reel2":    { src: "videos/reel2.mp4",    poster: "" }
+    };
+
+    Object.entries(VIDEO_MEDIA).forEach(([id, media]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (media.src) el.src = media.src;
+      if (media.poster) el.poster = media.poster;
+    });
+
     document.getElementById('currentYear').textContent = new Date().getFullYear();
 
     // Subtle grid parallax on vertical scroll
