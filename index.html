@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gleb Petrenko — Video &amp; Motion Editor</title>
+  <title>Fizzy — Video &amp; Motion Editor</title>
+  <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,341 +16,555 @@
       padding: 0;
     }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #050506;
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #050507;
       color: #f4f4f6;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
-    }
-
-    /* Subtle monochrome architectural grid */
-    .bg-grid-pattern {
-      background-size: 64px 64px;
+      overflow-x: hidden;
+      background-size: 56px 56px;
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-      background-position: 0px 0px;
-      transition: background-position 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        linear-gradient(to right, rgba(167, 139, 250, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(167, 139, 250, 0.045) 1px, transparent 1px);
     }
 
     /* Perspective floor grid on Hero */
     .hero-perspective-grid {
       position: absolute;
-      inset: -25% -25% 0 -25%;
-      background-size: 84px 84px;
+      inset: -15% -25% 0 -25%;
+      background-size: 80px 80px;
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-      transform: perspective(650px) rotateX(58deg) translateY(-6%);
+        linear-gradient(to right, rgba(167, 139, 250, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(167, 139, 250, 0.07) 1px, transparent 1px);
+      transform: perspective(650px) rotateX(58deg) translateY(-4%);
       transform-origin: center top;
-      mask-image: radial-gradient(ellipse 68% 58% at 50% 48%, #000 18%, transparent 82%);
-      -webkit-mask-image: radial-gradient(ellipse 68% 58% at 50% 48%, #000 18%, transparent 82%);
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 18%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 18%, transparent 82%);
       pointer-events: none;
     }
 
-    /* Soft vignette */
-    .vignette-overlay {
-      background: radial-gradient(circle at 50% 50%, transparent 35%, rgba(3, 3, 4, 0.9) 100%);
+    /* Ambient violet glow + soft vignette */
+    .violet-ambient {
+      background:
+        radial-gradient(circle at 50% 18%, rgba(124, 58, 237, 0.16) 0%, transparent 52%),
+        radial-gradient(circle at 50% 50%, transparent 40%, rgba(3, 3, 5, 0.9) 100%);
       pointer-events: none;
     }
 
-    /* Fullscreen viewport & smooth section track */
-    #viewport {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-      overflow: hidden;
+    .pixel-ghost {
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.65));
     }
 
-    #sectionsTrack {
-      width: 100%;
-      height: 300vh;
-      transform: translate3d(0, 0, 0);
-      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background-color: #a78bfa;
+      vertical-align: middle;
+      margin-left: 3px;
+      animation: cursorBlink 0.9s infinite;
     }
 
-    .page-section {
-      width: 100%;
-      height: 100vh;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 5.25rem 1.5rem 3rem;
+    @keyframes scrollWheel {
+      0% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, 10px); }
+    }
+    .mouse-wheel {
+      animation: scrollWheel 1.6s infinite;
     }
 
-    /* Clean opacity + gentle micro-drift reveal */
-    .hero-fade-reveal {
-      opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1), transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: opacity, transform;
-    }
-    .hero-fade-reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    @keyframes floatArrow {
-      0%, 100% { transform: translateY(0); opacity: 0.45; }
-      50% { transform: translateY(6px); opacity: 0.85; }
-    }
-    .scroll-arrow-pulse {
-      animation: floatArrow 2.4s ease-in-out infinite;
-    }
-
-    /* Fisheye optical curvature frame for the active video */
+    /* Fisheye optical curvature frame */
     .fisheye-frame {
       position: relative;
-      border-radius: 28px / 34px;
+      border-radius: 24px / 30px;
       overflow: hidden;
-      background: #0a0a0c;
-      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: #09090d;
+      border: 1px solid rgba(167, 139, 250, 0.22);
       box-shadow:
-        0 30px 80px -20px rgba(0, 0, 0, 0.95),
-        inset 0 0 42px rgba(255, 255, 255, 0.045);
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.4s ease;
+        0 24px 60px -18px rgba(0, 0, 0, 0.92),
+        0 0 32px -10px rgba(124, 58, 237, 0.22),
+        inset 0 0 36px rgba(167, 139, 250, 0.05);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
     }
     .fisheye-frame::after {
       content: '';
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(0, 0, 0, 0.58) 100%);
+      background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.52) 100%);
       pointer-events: none;
     }
     .fisheye-frame:hover {
-      border-color: rgba(255, 255, 255, 0.28);
+      border-color: rgba(167, 139, 250, 0.48);
       box-shadow:
-        0 36px 90px -18px rgba(0, 0, 0, 0.98),
-        inset 0 0 54px rgba(255, 255, 255, 0.08);
+        0 30px 72px -16px rgba(0, 0, 0, 0.95),
+        0 0 44px -8px rgba(124, 58, 237, 0.36),
+        inset 0 0 48px rgba(167, 139, 250, 0.08);
     }
 
-    /* Hide native fullscreen / PiP / download controls on inline video */
     video.inline-showcase-video::-webkit-media-controls-fullscreen-button,
     video.inline-showcase-video::-webkit-media-controls-picture-in-picture-button {
       display: none !important;
     }
 
-    /* Orbital Video Slide States (simultaneous arc exit & entry) */
-    .orbital-stage {
-      position: relative;
-      width: 100%;
-      max-width: 740px;
-      min-height: 460px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .orbital-slide {
-      width: 100%;
-      will-change: transform, opacity;
-      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease;
-    }
-
-    .orbital-slide.is-outgoing {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      pointer-events: none;
-    }
-
     /* Frameless messenger icons */
     .social-icon-link {
-      color: rgba(255, 255, 255, 0.58);
+      color: rgba(255, 255, 255, 0.62);
       transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease, filter 0.3s ease;
     }
     .social-icon-link:hover {
-      color: #ffffff;
-      transform: translateY(-5px) scale(1.08);
-      filter: drop-shadow(0 12px 24px rgba(255, 255, 255, 0.16));
+      color: #c4b5fd;
+      transform: translateY(-4px) scale(1.08);
+      filter: drop-shadow(0 10px 22px rgba(139, 92, 246, 0.45));
     }
   </style>
 </head>
-<body class="bg-grid-pattern">
+<body>
 
-  <!-- Ambient Vignette -->
-  <div class="fixed inset-0 vignette-overlay z-0"></div>
+  <!-- Ambient Violet Glow & Vignette -->
+  <div class="fixed inset-0 violet-ambient z-0"></div>
 
   <!-- Top Navigation -->
-  <header class="fixed top-0 left-0 right-0 z-40 px-6 md:px-12 py-5 flex items-center justify-between pointer-events-none">
-    <button type="button" data-goto-section="0" class="nav-section-btn pointer-events-auto inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.09] backdrop-blur-md text-xs font-semibold tracking-wider uppercase text-white/90 hover:border-white/25 transition cursor-pointer">
-      <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
-      Gleb Petrenko
-    </button>
+  <header class="fixed top-0 left-0 right-0 z-40 px-5 md:px-12 py-4 flex items-center justify-between pointer-events-none">
+    <a href="#top" class="pointer-events-auto inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0a0a0f]/80 border border-violet-400/25 backdrop-blur-md text-xs font-semibold tracking-wider uppercase text-white/95 hover:border-violet-400/50 transition">
+      <img src="logo.png" alt="Fizzy" class="w-4 h-4 object-contain pixel-ghost" />
+      <span>Fizzy</span>
+    </a>
 
-    <nav class="pointer-events-auto flex items-center gap-1.5 px-2 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.09] backdrop-blur-md">
-      <button type="button" data-goto-section="1" class="nav-section-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-white/65 hover:text-white hover:bg-white/[0.06] transition cursor-pointer">
-        Selected Work
-      </button>
-      <button type="button" data-goto-section="2" class="nav-section-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-white/65 hover:text-white hover:bg-white/[0.06] transition cursor-pointer">
+    <nav class="pointer-events-auto flex items-center gap-1 px-2 py-1.5 rounded-full bg-[#0a0a0f]/80 border border-white/[0.09] backdrop-blur-md">
+      <a href="#showreel" class="px-3 py-1.5 rounded-full text-xs font-medium text-white/70 hover:text-violet-200 hover:bg-violet-500/15 transition">
+        Showreel
+      </a>
+      <a href="#works" class="px-3 py-1.5 rounded-full text-xs font-medium text-white/70 hover:text-violet-200 hover:bg-violet-500/15 transition">
+        Works
+      </a>
+      <a href="#reels" class="px-3 py-1.5 rounded-full text-xs font-medium text-white/70 hover:text-violet-200 hover:bg-violet-500/15 transition">
+        Reels
+      </a>
+      <a href="#about" class="px-3 py-1.5 rounded-full text-xs font-medium text-white/70 hover:text-violet-200 hover:bg-violet-500/15 transition">
         About &amp; Contact
-      </button>
+      </a>
     </nav>
   </header>
 
-  <!-- Full-Screen Sections Track -->
-  <div id="viewport">
-    <div id="sectionsTrack">
+  <!-- SECTION 1: HERO (Logo + Nick + Profession) -->
+  <section id="top" class="relative min-h-screen flex flex-col items-center justify-center text-center px-5 pt-20 pb-12 overflow-hidden">
+    <div class="hero-perspective-grid"></div>
 
-      <!-- SECTION 1: HERO -->
-      <section class="page-section" id="section-0">
-        <div class="hero-perspective-grid"></div>
+    <div class="relative z-10 flex flex-col items-center max-w-3xl mx-auto">
+      <!-- Logo Avatar -->
+      <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-[#08080d] border border-violet-400/35 shadow-[0_0_45px_rgba(124,58,237,0.42),inset_0_0_24px_rgba(124,58,237,0.22)] flex items-center justify-center mb-8 transition-transform duration-300 hover:scale-105">
+        <img src="logo.png" alt="Fizzy Logo" class="w-18 h-18 sm:w-20 sm:h-20 object-contain pixel-ghost" />
+      </div>
 
-        <div class="relative z-10 max-w-4xl mx-auto text-center px-4">
-          <h1 id="heroHeadline" class="hero-fade-reveal text-4xl sm:text-6xl md:text-[4.25rem] font-extrabold tracking-tight leading-[1.08] text-white">
-            Professional Video Editing<br />
-            <span class="text-white/55">&amp; Motion Design at Fair Rates</span>
-          </h1>
+      <!-- Nick + Profession Badge -->
+      <h1 class="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4 text-4xl sm:text-6xl font-extrabold tracking-tight mb-5">
+        <span class="text-violet-300 uppercase">Fizzy</span>
+        <span class="bg-violet-600 text-white px-5 py-1.5 rounded-2xl shadow-[0_0_32px_rgba(124,58,237,0.55)] font-bold">
+          Video &amp; Motion Editor
+        </span>
+      </h1>
 
-          <p id="heroSubtitle" class="hero-fade-reveal mt-6 max-w-xl mx-auto text-sm sm:text-base text-white/50 font-normal leading-relaxed">
-            High-retention YouTube edits, custom 3D motion graphics, and layered sound design crafted to keep viewers watching.
-          </p>
+      <!-- One-Time Typing Subheadline (Stays Typed) -->
+      <p class="text-base sm:text-lg text-white/75 min-h-[1.8em] mb-8 font-normal">
+        <span id="typedText"></span><span class="typing-cursor"></span>
+      </p>
+
+      <!-- Direct CTA: Instagram -->
+      <a href="https://www.instagram.com/gleb_motion/" target="_blank" rel="noopener noreferrer"
+        class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold tracking-wide shadow-[0_0_28px_rgba(124,58,237,0.5)] hover:shadow-[0_0_38px_rgba(139,92,246,0.75)] transition-all duration-200 hover:-translate-y-0.5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+        </svg>
+        <span>Message on Instagram</span>
+      </a>
+
+      <!-- Subtle Note Below CTA -->
+      <a href="#about" class="mt-3 text-[11px] text-white/30 hover:text-white/55 transition tracking-wide">
+        Other contact options below
+      </a>
+
+      <!-- Scroll Hint -->
+      <a href="#showreel" class="mt-9 flex flex-col items-center gap-2 text-white/45 hover:text-violet-300 transition">
+        <div class="w-5 h-8 rounded-full border border-violet-400/45 relative">
+          <span class="mouse-wheel absolute top-1.5 left-1/2 -translate-x-1/2 w-0.5 h-1.5 bg-violet-300 rounded-full"></span>
         </div>
+        <span class="text-[10px] uppercase tracking-[0.26em] font-medium">Scroll</span>
+      </a>
+    </div>
+  </section>
 
-        <!-- Subtle Scroll Down Hint -->
-        <button type="button" id="heroScrollCue" data-goto-section="1" aria-label="Scroll to videos"
-          class="hero-fade-reveal nav-section-btn absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-white/40 hover:text-white/80 transition cursor-pointer">
-          <span class="text-[10px] tracking-[0.28em] uppercase font-medium">Scroll</span>
-          <span class="w-9 h-9 rounded-full border border-white/15 bg-white/[0.02] flex items-center justify-center scroll-arrow-pulse">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </span>
-        </button>
-      </section>
+  <main class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 space-y-28 sm:space-y-36 pb-24">
 
-      <!-- SECTION 2: SELECTED WORK (INLINE VIDEO SHOWCASE + ORBITAL CAROUSEL) -->
-      <section class="page-section" id="section-1">
-        <div class="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center">
-          <div class="w-full flex items-center justify-center gap-4 sm:gap-8">
-            <!-- Left Arrow -->
-            <button type="button" id="prevVideoBtn" aria-label="Previous video"
-              class="shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.09] hover:border-white/35 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+    <!-- SECTION 2: SHOWREEL -->
+    <section id="showreel" class="pt-12 scroll-mt-20">
+      <div class="flex flex-col items-center text-center mb-10">
+        <span class="px-5 py-2 rounded-full bg-violet-500/10 border border-violet-400/25 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-violet-300 shadow-[0_0_24px_rgba(124,58,237,0.18)]">
+          Showreel
+        </span>
+        <p class="mt-4 max-w-xl text-xs sm:text-sm text-white/55">
+          A quick look at my best cuts, custom animations, and sound design across vlogs, gaming, and short-form.
+        </p>
+      </div>
+
+      <div class="max-w-4xl mx-auto">
+        <div class="fisheye-frame w-full aspect-video relative group" data-video-container>
+          <video
+            class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+            src="videos/showreel.mp4"
+            preload="metadata"
+            playsinline
+            disablepictureinpicture
+            disableremoteplayback
+            controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"
+          ></video>
+
+          <button type="button" aria-label="Play Showreel"
+            class="video-play-overlay absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/25 hover:bg-black/15 transition cursor-pointer">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-violet-950/75 border border-violet-300/45 backdrop-blur-md flex items-center justify-center shadow-[0_0_32px_rgba(124,58,237,0.5)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-violet-600/60">
+              <svg class="w-7 h-7 text-white translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
               </svg>
-            </button>
-
-            <!-- Orbital Video Stage -->
-            <div id="orbitalStage" class="orbital-stage"></div>
-
-            <!-- Right Arrow -->
-            <button type="button" id="nextVideoBtn" aria-label="Next video"
-              class="shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.09] hover:border-white/35 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- Pagination Dots -->
-          <div id="videoDots" class="mt-5 flex items-center justify-center gap-2"></div>
-
-          <!-- View Full Portfolio Button -->
-          <button type="button" id="openFullPortfolioBtn"
-            class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/15 hover:border-white/35 text-xs font-medium tracking-wide text-white/85 hover:text-white transition active:scale-95 cursor-pointer">
-            <span>View Full Portfolio</span>
-            <svg class="w-3.5 h-3.5 text-white/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-            </svg>
+            </div>
           </button>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- SECTION 3: ABOUT ME & FRAMELESS MESSENGERS -->
-      <section class="page-section" id="section-2">
-        <div class="relative z-10 w-full max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center px-2">
-          <!-- Left Column: Bio & Tools -->
-          <div class="lg:col-span-7 space-y-6">
-            <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-white">
+    <!-- SECTION 3: HORIZONTAL VIDEOS (4 WIDE EXAMPLES) -->
+    <section id="works" class="scroll-mt-24">
+      <div class="flex flex-col items-center text-center mb-12">
+        <span class="px-5 py-2 rounded-full bg-violet-500/10 border border-violet-400/25 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-violet-300 shadow-[0_0_24px_rgba(124,58,237,0.18)]">
+          Horizontal Works
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+        <!-- Example 1: Motion -->
+        <article class="flex flex-col">
+          <div class="fisheye-frame w-full aspect-video relative group" data-video-container>
+            <video
+              class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+              src="videos/motion.mp4"
+              preload="metadata"
+              playsinline
+              disablepictureinpicture
+              disableremoteplayback
+              controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"
+            ></video>
+            <button type="button" aria-label="Play Dynamic YouTube Motion Intro"
+              class="video-play-overlay absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/25 hover:bg-black/15 transition cursor-pointer">
+              <div class="w-14 h-14 rounded-full bg-violet-950/75 border border-violet-300/40 backdrop-blur-md flex items-center justify-center shadow-[0_0_24px_rgba(124,58,237,0.45)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-violet-600/60">
+                <svg class="w-6 h-6 text-white translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+              <span class="duration-badge absolute bottom-3.5 right-4 px-2.5 py-0.5 rounded-md bg-black/80 border border-violet-400/20 text-[11px] font-medium text-white/85">0:55</span>
+            </button>
+          </div>
+          <div class="mt-4 px-1">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-lg font-bold text-white">Dynamic YouTube Motion Intro</h3>
+              <span class="shrink-0 px-3 py-0.5 rounded-full text-[11px] uppercase tracking-wider font-medium bg-violet-500/10 border border-violet-400/25 text-violet-200">Motion Graphics</span>
+            </div>
+            <p class="mt-1.5 text-xs sm:text-sm text-white/55 leading-relaxed">
+              Custom motion graphics, animated counters, progress bars, smooth zooms, and sound design built for viewer retention.
+            </p>
+          </div>
+        </article>
+
+        <!-- Example 2: VFX -->
+        <article class="flex flex-col">
+          <div class="fisheye-frame w-full aspect-video relative group" data-video-container>
+            <video
+              class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+              src="videos/vfx.mp4"
+              preload="metadata"
+              playsinline
+              disablepictureinpicture
+              disableremoteplayback
+              controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"
+            ></video>
+            <button type="button" aria-label="Play Visual Effects & Compositing"
+              class="video-play-overlay absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/25 hover:bg-black/15 transition cursor-pointer">
+              <div class="w-14 h-14 rounded-full bg-violet-950/75 border border-violet-300/40 backdrop-blur-md flex items-center justify-center shadow-[0_0_24px_rgba(124,58,237,0.45)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-violet-600/60">
+                <svg class="w-6 h-6 text-white translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+              <span class="duration-badge absolute bottom-3.5 right-4 px-2.5 py-0.5 rounded-md bg-black/80 border border-violet-400/20 text-[11px] font-medium text-white/85">0:08</span>
+            </button>
+          </div>
+          <div class="mt-4 px-1">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-lg font-bold text-white">Visual Effects &amp; Compositing</h3>
+              <span class="shrink-0 px-3 py-0.5 rounded-full text-[11px] uppercase tracking-wider font-medium bg-violet-500/10 border border-violet-400/25 text-violet-200">VFX</span>
+            </div>
+            <p class="mt-1.5 text-xs sm:text-sm text-white/55 leading-relaxed">
+              Stylized visual effects showcase featuring optical distortion, lens refraction, motion trails, and high-energy transitions.
+            </p>
+          </div>
+        </article>
+
+        <!-- Example 3: SFX -->
+        <article class="flex flex-col">
+          <div class="fisheye-frame w-full aspect-video relative group" data-video-container>
+            <video
+              class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+              src="videos/sfx.mp4"
+              preload="metadata"
+              playsinline
+              disablepictureinpicture
+              disableremoteplayback
+              controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"
+            ></video>
+            <button type="button" aria-label="Play True Crime Documentary Sound Design"
+              class="video-play-overlay absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/25 hover:bg-black/15 transition cursor-pointer">
+              <div class="w-14 h-14 rounded-full bg-violet-950/75 border border-violet-300/40 backdrop-blur-md flex items-center justify-center shadow-[0_0_24px_rgba(124,58,237,0.45)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-violet-600/60">
+                <svg class="w-6 h-6 text-white translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+              <span class="duration-badge absolute bottom-3.5 right-4 px-2.5 py-0.5 rounded-md bg-black/80 border border-violet-400/20 text-[11px] font-medium text-white/85">1:38</span>
+            </button>
+          </div>
+          <div class="mt-4 px-1">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-lg font-bold text-white">True Crime Documentary Sound Design</h3>
+              <span class="shrink-0 px-3 py-0.5 rounded-full text-[11px] uppercase tracking-wider font-medium bg-violet-500/10 border border-violet-400/25 text-violet-200">Sound Design</span>
+            </div>
+            <p class="mt-1.5 text-xs sm:text-sm text-white/55 leading-relaxed">
+              Animated documentary segment layered with custom foley, location-specific ambience, and suspense textures balanced under voiceover.
+            </p>
+          </div>
+        </article>
+
+        <!-- Example 4: Vlog Edit -->
+        <article class="flex flex-col">
+          <div class="fisheye-frame w-full aspect-video relative group" data-video-container>
+            <video
+              class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+              src="videos/vlog.mp4"
+              preload="metadata"
+              playsinline
+              disablepictureinpicture
+              disableremoteplayback
+              controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"
+            ></video>
+            <button type="button" aria-label="Play YouTube Vlog Edit"
+              class="video-play-overlay absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/25 hover:bg-black/15 transition cursor-pointer">
+              <div class="w-14 h-14 rounded-full bg-violet-950/75 border border-violet-300/40 backdrop-blur-md flex items-center justify-center shadow-[0_0_24px_rgba(124,58,237,0.45)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-violet-600/60">
+                <svg class="w-6 h-6 text-white translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+            </button>
+          </div>
+          <div class="mt-4 px-1">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-lg font-bold text-white">YouTube Vlog Edit</h3>
+              <span class="shrink-0 px-3 py-0.5 rounded-full text-[11px] uppercase tracking-wider font-medium bg-violet-500/10 border border-violet-400/25 text-violet-200">Vlog Edit</span>
+            </div>
+            <p class="mt-1.5 text-xs sm:text-sm text-white/55 leading-relaxed">
+              Story-driven vlog pacing, collage sequences, smooth transitions, and clean sound mix to keep long-form episodes engaging.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 4: VERTICAL VIDEOS (2 REELS EXAMPLES) -->
+    <section id="reels" class="scroll-mt-24">
+      <div class="flex flex-col items-center text-center mb-12">
+        <span class="px-5 py-2 rounded-full bg-violet-500/10 border border-violet-400/25 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-violet-300 shadow-[0_0_24px_rgba(124,58,237,0.18)]">
+          Vertical Edits — Reels &amp; Shorts
+        </span>
+      </div>
+
+      <div class="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-8">
+        <!-- Reel 1 -->
+        <article class="flex flex-col">
+          <div class="fisheye-frame w-full aspect-[9/16] relative group" data-video-container>
+            <video
+              class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+              src="videos/reel1.mp4"
+              preload="metadata"
+              playsinline
+              loop
+              disablepictureinpicture
+              disableremoteplayback
+              controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"
+            ></video>
+            <button type="button" aria-label="Play Reel 1"
+              class="video-play-overlay absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/25 hover:bg-black/15 transition cursor-pointer">
+              <div class="w-14 h-14 rounded-full bg-violet-950/75 border border-violet-300/40 backdrop-blur-md flex items-center justify-center shadow-[0_0_24px_rgba(124,58,237,0.45)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-violet-600/60">
+                <svg class="w-6 h-6 text-white translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+            </button>
+          </div>
+          <div class="mt-3.5 px-1 flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">High-Retention Hook &amp; Captions</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-medium bg-violet-500/10 border border-violet-400/25 text-violet-200">Reels</span>
+          </div>
+        </article>
+
+        <!-- Reel 2 -->
+        <article class="flex flex-col">
+          <div class="fisheye-frame w-full aspect-[9/16] relative group" data-video-container>
+            <video
+              class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
+              src="videos/reel2.mp4"
+              preload="metadata"
+              playsinline
+              loop
+              disablepictureinpicture
+              disableremoteplayback
+              controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"
+            ></video>
+            <button type="button" aria-label="Play Reel 2"
+              class="video-play-overlay absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/25 hover:bg-black/15 transition cursor-pointer">
+              <div class="w-14 h-14 rounded-full bg-violet-950/75 border border-violet-300/40 backdrop-blur-md flex items-center justify-center shadow-[0_0_24px_rgba(124,58,237,0.45)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-violet-600/60">
+                <svg class="w-6 h-6 text-white translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+            </button>
+          </div>
+          <div class="mt-3.5 px-1 flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">Dynamic Pacing &amp; Motion Cut</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-medium bg-violet-500/10 border border-violet-400/25 text-violet-200">Shorts</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 5: ABOUT ME & SOCIAL LINKS -->
+    <section id="about" class="scroll-mt-24 pt-4">
+      <div class="rounded-3xl bg-[#09090e]/90 border border-violet-400/20 p-7 sm:p-12 shadow-[0_0_50px_rgba(124,58,237,0.12)]">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Left Column: Expanded Bio & Workflow -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-400/25 text-[11px] uppercase tracking-[0.2em] font-semibold text-violet-300">
               About Me
+            </div>
+
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              Gleb Petrenko <span class="text-violet-300">(Fizzy)</span>
             </h2>
 
-            <p class="text-base sm:text-lg text-white/80 leading-relaxed font-normal">
-              Hi, I’m <span class="text-white font-semibold">Gleb</span> — a video editor, motion designer, and sound designer with over a year of hands-on experience, currently based in Tbilisi, Georgia.
+            <p class="text-sm sm:text-base text-white/80 leading-relaxed">
+              I’m an 18-year-old video editor, motion designer, and sound designer based in Tbilisi, Georgia, with over a year of hands-on production experience across YouTube vlogs, gaming videos, true-crime documentaries, and vertical short-form.
             </p>
 
-            <p class="text-sm sm:text-base text-white/50 leading-relaxed">
-              I focus on clean pacing, custom 3D motion graphics, and layered sound design that elevate YouTube videos, dynamic intros, and short-form content without bloated agency pricing.
+            <p class="text-sm text-white/55 leading-relaxed">
+              My workflow combines tight narrative pacing with custom motion graphics, 3D scene integration, and detailed foley/SFX mixing. Whether you need a high-retention YouTube intro, a full-length vlog edit, or dynamic Reels/Shorts, I deliver clean, reliable results with fast turnaround and transparent rates.
             </p>
+
+            <div class="grid grid-cols-3 gap-3 pt-2">
+              <div class="p-3.5 rounded-2xl bg-violet-500/[0.06] border border-violet-400/15">
+                <div class="text-lg sm:text-xl font-extrabold text-violet-300">1+ Year</div>
+                <div class="text-[11px] text-white/50 mt-0.5">Editing &amp; Motion</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-violet-500/[0.06] border border-violet-400/15">
+                <div class="text-lg sm:text-xl font-extrabold text-violet-300">16:9 &amp; 9:16</div>
+                <div class="text-[11px] text-white/50 mt-0.5">YouTube &amp; Shorts</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-violet-500/[0.06] border border-violet-400/15">
+                <div class="text-lg sm:text-xl font-extrabold text-violet-300">24–48h</div>
+                <div class="text-[11px] text-white/50 mt-0.5">Fast Turnaround</div>
+              </div>
+            </div>
 
             <div class="pt-2">
-              <div class="text-[11px] uppercase tracking-[0.22em] text-white/40 font-semibold mb-3">
-                Software &amp; Workflow
+              <div class="text-[11px] uppercase tracking-[0.22em] text-violet-300/75 font-semibold mb-3">
+                Software &amp; Toolchain
               </div>
-              <div class="flex flex-wrap gap-2.5">
-                <span class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/12 text-white/85">Adobe Premiere Pro</span>
-                <span class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/12 text-white/85">After Effects &amp; Element 3D</span>
-                <span class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/12 text-white/85">Adobe Photoshop</span>
-                <span class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/12 text-white/85">Audacity</span>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-violet-500/[0.08] border border-violet-400/20 text-white/85">Adobe Premiere Pro</span>
+                <span class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-violet-500/[0.08] border border-violet-400/20 text-white/85">After Effects &amp; Element 3D</span>
+                <span class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-violet-500/[0.08] border border-violet-400/20 text-white/85">Adobe Photoshop</span>
+                <span class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-violet-500/[0.08] border border-violet-400/20 text-white/85">Audacity</span>
+                <span class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-violet-500/[0.08] border border-violet-400/20 text-white/85">Subtitle Edit</span>
               </div>
             </div>
           </div>
 
-          <!-- Right Column: Large Frameless Messenger Icons -->
-          <div class="lg:col-span-5 flex flex-col items-start lg:items-center justify-center">
-            <div class="text-[11px] uppercase tracking-[0.24em] text-white/40 font-semibold mb-8">
-              Direct Contact
+          <!-- Right Column: Socials & Full Archive -->
+          <div class="lg:col-span-5 flex flex-col items-start lg:items-center justify-center border-t lg:border-t-0 lg:border-l border-white/[0.08] pt-8 lg:pt-0 lg:pl-10">
+            <div class="text-[11px] uppercase tracking-[0.24em] text-violet-300/75 font-semibold mb-6">
+              Direct Contact &amp; Socials
             </div>
 
-            <div class="flex items-center gap-7 sm:gap-9">
+            <div class="flex flex-wrap items-center gap-6 sm:gap-7 mb-8">
               <!-- Telegram -->
-              <a id="linkTelegram" href="https://t.me/Gleb_Petrenko" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram" class="social-icon-link">
-                <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 24 24" fill="currentColor">
+              <a href="https://t.me/Gleb_Petrenko" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram" class="social-icon-link">
+                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
                 </svg>
               </a>
 
               <!-- WhatsApp -->
-              <a id="linkWhatsapp" href="https://api.whatsapp.com/send?phone=995595056284" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp" class="social-icon-link">
-                <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 24 24" fill="currentColor">
+              <a href="https://api.whatsapp.com/send?phone=995595056284" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp" class="social-icon-link">
+                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
                 </svg>
               </a>
 
               <!-- Instagram -->
-              <a id="linkInstagram" href="https://www.instagram.com/gleb_motion/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" class="social-icon-link">
-                <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 24 24" fill="currentColor">
+              <a href="https://www.instagram.com/gleb_motion/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" class="social-icon-link">
+                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                 </svg>
               </a>
 
               <!-- X (Twitter) -->
-              <a id="linkX" href="https://x.com/Gleb_Petrenk0" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" title="X (Twitter)" class="social-icon-link">
-                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
+              <a href="https://x.com/Gleb_Petrenk0" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" title="X (Twitter)" class="social-icon-link">
+                <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
                 </svg>
               </a>
 
               <!-- Discord -->
-              <a id="linkDiscord" href="https://discord.com/users/1191845608542187520" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord" class="social-icon-link">
-                <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 24 24" fill="currentColor">
+              <a href="https://discord.com/users/1191845608542187520" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord" class="social-icon-link">
+                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
                 </svg>
               </a>
             </div>
+
+            <!-- View Full Portfolio Modal Button -->
+            <button type="button" id="openFullPortfolioBtn"
+              class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-violet-600/20 hover:bg-violet-600/35 border border-violet-400/35 hover:border-violet-300/60 text-xs font-semibold tracking-wide text-violet-100 hover:text-white transition active:scale-95 cursor-pointer">
+              <span>View Full Portfolio Archive</span>
+              <svg class="w-3.5 h-3.5 text-violet-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </button>
           </div>
         </div>
+      </div>
 
-        <footer class="absolute bottom-6 left-0 right-0 text-center text-[11px] text-white/30">
-          &copy; <span id="currentYear"></span> Gleb Petrenko. Video Editing, Motion Graphics &amp; Sound Design.
-        </footer>
-      </section>
+      <footer class="mt-12 text-center text-xs text-white/35">
+        &copy; <span id="currentYear"></span> Fizzy — Gleb Petrenko. Video Editing, Motion Graphics &amp; Sound Design.
+      </footer>
+    </section>
 
-    </div>
-  </div>
+  </main>
 
-  <!-- Full Portfolio Choice Modal (Telegram Channel or Google Drive) -->
+  <!-- Full Portfolio Choice Modal -->
   <div id="portfolioChoiceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4">
-    <div class="relative w-full max-w-md rounded-2xl bg-[#0a0a0c] border border-white/15 shadow-2xl p-6 sm:p-7">
+    <div class="relative w-full max-w-md rounded-2xl bg-[#0a0a0f] border border-violet-400/30 shadow-2xl p-6 sm:p-7">
       <div class="flex items-center justify-between mb-2">
         <h3 class="text-lg font-bold text-white tracking-tight">Full Portfolio</h3>
         <button type="button" id="closePortfolioChoiceBtn" aria-label="Close"
@@ -359,15 +574,14 @@
           </svg>
         </button>
       </div>
-      <p class="text-xs sm:text-sm text-white/50 mb-6">
-        Choose where you prefer to browse all recent edits and raw project breakdowns:
+      <p class="text-xs sm:text-sm text-white/55 mb-6">
+        Choose where you prefer to browse all recent edits and project breakdowns:
       </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <!-- Telegram Channel Option -->
-        <a id="portfolioTelegramLink" href="https://t.me/Fizzy_motion_design" target="_blank" rel="noopener noreferrer"
-          class="group flex flex-col items-start p-4 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/12 hover:border-white/30 transition">
-          <div class="w-10 h-10 rounded-lg bg-white/[0.06] flex items-center justify-center text-white mb-3 group-hover:scale-105 transition">
+        <a href="https://t.me/Fizzy_motion_design" target="_blank" rel="noopener noreferrer"
+          class="group flex flex-col items-start p-4 rounded-xl bg-violet-500/[0.06] hover:bg-violet-500/15 border border-violet-400/20 hover:border-violet-400/50 transition">
+          <div class="w-10 h-10 rounded-lg bg-violet-500/15 flex items-center justify-center text-violet-300 mb-3 group-hover:scale-105 transition">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
               <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
             </svg>
@@ -376,10 +590,9 @@
           <span class="text-[11px] text-white/45 mt-0.5">Quick previews &amp; updates</span>
         </a>
 
-        <!-- Google Drive Option -->
-        <a id="portfolioDriveLink" href="https://drive.google.com/drive/folders/1civwgRyWPNo6WX-ptnlajgsEZoP_h4ZU?usp=sharing" target="_blank" rel="noopener noreferrer"
-          class="group flex flex-col items-start p-4 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/12 hover:border-white/30 transition">
-          <div class="w-10 h-10 rounded-lg bg-white/[0.06] flex items-center justify-center text-white mb-3 group-hover:scale-105 transition">
+        <a href="https://drive.google.com/drive/folders/1civwgRyWPNo6WX-ptnlajgsEZoP_h4ZU?usp=sharing" target="_blank" rel="noopener noreferrer"
+          class="group flex flex-col items-start p-4 rounded-xl bg-violet-500/[0.06] hover:bg-violet-500/15 border border-violet-400/20 hover:border-violet-400/50 transition">
+          <div class="w-10 h-10 rounded-lg bg-violet-500/15 flex items-center justify-center text-violet-300 mb-3 group-hover:scale-105 transition">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
               <path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm1.14 0l6.56 11.5h6.86L15.71 3.5H8.85zm6.56 12.5H2.29l-1.14 2 2.29 4h17.14l2.29-4-1.14-2h-6.32z"/>
             </svg>
@@ -392,291 +605,57 @@
   </div>
 
   <script>
-    // =========================================================================
-    // PORTFOLIO_CONFIG — LOCAL .MP4 FILES FOR GITHUB PAGES (INLINE PLAYBACK)
-    // Положи файлы в папку videos/ рядом с index.html:
-    //   videos/showreel.mp4
-    //   videos/motion.mp4
-    //   videos/vfx.mp4
-    //   videos/sfx.mp4
-    //   videos/color.mp4
-    // =========================================================================
-    const PORTFOLIO_CONFIG = {
-      socials: {
-        telegram: "https://t.me/Fizzy_motion_design",
-        whatsapp: "https://api.whatsapp.com/send?phone=995595056284",
-        instagram: "https://www.instagram.com/gleb_motion/",
-        x: "https://x.com/Gleb_Petrenk0",
-        discord: "https://discord.com/users/1191845608542187520"
-      },
-      fullPortfolio: {
-        telegramChannel: "https://t.me/Fizzy_motion_design",
-        googleDrive: "https://drive.google.com/drive/folders/1civwgRyWPNo6WX-ptnlajgsEZoP_h4ZU?usp=sharing"
-      },
-      videos: [
-        {
-          title: "Edit. Motion. Sound. Color.",
-          tag: "Showreel",
-          duration: "",
-          description: "A quick look at my best cuts, custom animations, and sound design across vlogs, gaming, and short-form.",
-          videoUrl: "videos/showreel.mp4",
-          thumbnailUrl: ""
-        },
-        {
-          title: "Dynamic YouTube Motion Intro",
-          tag: "Motion Graphics",
-          duration: "0:55",
-          description: "0:55 dynamic YouTube intro featuring custom motion graphics, animated counters, progress bars, smooth zooms, and sound design.",
-          videoUrl: "videos/motion.mp4",
-          thumbnailUrl: ""
-        },
-        {
-          title: "Visual Effects & Compositing",
-          tag: "VFX",
-          duration: "0:08",
-          description: "Stylized visual effects showcase featuring optical distortion, lens refraction, motion trails, and high-energy transitions.",
-          videoUrl: "videos/vfx.mp4",
-          thumbnailUrl: ""
-        },
-        {
-          title: "True Crime Documentary Sound Design",
-          tag: "Sound Design",
-          duration: "1:38",
-          description: "1:38 animated documentary segment layered with custom foley, location-specific ambience, and suspense textures balanced under voiceover.",
-          videoUrl: "videos/sfx.mp4",
-          thumbnailUrl: ""
-        },
-        {
-          title: "Color Grading & Visual Polish",
-          tag: "Color Grading",
-          duration: "0:10",
-          description: "Clean color correction and cinematic grading focused on natural skin tones, contrast balance, and a cohesive visual look.",
-          videoUrl: "videos/color.mp4",
-          thumbnailUrl: ""
-        }
-      ]
-    };
-
-    // Apply social & full portfolio links + year
-    document.getElementById('linkTelegram').href = PORTFOLIO_CONFIG.socials.telegram;
-    document.getElementById('linkWhatsapp').href = PORTFOLIO_CONFIG.socials.whatsapp;
-    document.getElementById('linkInstagram').href = PORTFOLIO_CONFIG.socials.instagram;
-    document.getElementById('linkX').href = PORTFOLIO_CONFIG.socials.x;
-    document.getElementById('linkDiscord').href = PORTFOLIO_CONFIG.socials.discord;
-    document.getElementById('portfolioTelegramLink').href = PORTFOLIO_CONFIG.fullPortfolio.telegramChannel;
-    document.getElementById('portfolioDriveLink').href = PORTFOLIO_CONFIG.fullPortfolio.googleDrive;
     document.getElementById('currentYear').textContent = new Date().getFullYear();
 
-    // =========================================================================
-    // 1. CLEAN OPACITY + GENTLE MICRO-DRIFT HERO REVEAL
-    // =========================================================================
-    function initHeroReveal() {
-      const headlineEl = document.getElementById('heroHeadline');
-      const subtitleEl = document.getElementById('heroSubtitle');
-      const scrollCueEl = document.getElementById('heroScrollCue');
-
-      requestAnimationFrame(() => {
-        setTimeout(() => headlineEl.classList.add('visible'), 120);
-        setTimeout(() => subtitleEl.classList.add('visible'), 360);
-        setTimeout(() => scrollCueEl.classList.add('visible'), 680);
-      });
-    }
-
-    // =========================================================================
-    // 2. SMOOTH VERTICAL SECTION TRANSITIONS WITH SUBTLE GRID PARALLAX
-    // =========================================================================
-    const sectionsTrack = document.getElementById('sectionsTrack');
-    const portfolioChoiceModal = document.getElementById('portfolioChoiceModal');
-    let currentSection = 0;
-    const totalSections = 3;
-    let isTransitioning = false;
-
-    function isAnyModalOpen() {
-      return !portfolioChoiceModal.classList.contains('hidden');
-    }
-
-    function pauseAllInlineVideos() {
-      document.querySelectorAll('video.inline-showcase-video').forEach((v) => {
-        if (!v.paused) v.pause();
-      });
-    }
-
-    function goToSection(targetIndex) {
-      const clamped = Math.max(0, Math.min(totalSections - 1, targetIndex));
-      if (clamped === currentSection || isTransitioning) return;
-
-      if (currentSection === 1 && clamped !== 1) {
-        pauseAllInlineVideos();
-      }
-
-      isTransitioning = true;
-      currentSection = clamped;
-
-      sectionsTrack.style.transform = `translate3d(0, -${currentSection * 100}vh, 0)`;
-      document.body.style.backgroundPosition = `0px -${currentSection * 96}px`;
-
-      setTimeout(() => {
-        isTransitioning = false;
-      }, 800);
-    }
-
-    // Wheel navigation
-    window.addEventListener('wheel', (e) => {
-      if (isAnyModalOpen()) return;
-      if (Math.abs(e.deltaY) < 18) return;
-      if (e.deltaY > 0) {
-        goToSection(currentSection + 1);
-      } else {
-        goToSection(currentSection - 1);
-      }
+    // Subtle grid parallax on vertical scroll
+    window.addEventListener('scroll', () => {
+      document.body.style.backgroundPosition = `0px -${window.scrollY * 0.18}px`;
     }, { passive: true });
 
-    // Touch swipe navigation
-    let touchStartY = 0;
-    let touchStartX = 0;
-    window.addEventListener('touchstart', (e) => {
-      touchStartY = e.touches[0].clientY;
-      touchStartX = e.touches[0].clientX;
-    }, { passive: true });
+    // One-time typing effect in Hero (types out once and stays)
+    const heroLine = "High-retention YouTube edits, custom motion graphics & sound design";
+    const typedEl = document.getElementById('typedText');
+    let charIndex = 0;
 
-    window.addEventListener('touchend', (e) => {
-      if (isAnyModalOpen()) return;
-      const deltaY = touchStartY - e.changedTouches[0].clientY;
-      const deltaX = touchStartX - e.changedTouches[0].clientX;
-
-      if (Math.abs(deltaY) > 45 && Math.abs(deltaY) > Math.abs(deltaX)) {
-        if (deltaY > 0) goToSection(currentSection + 1);
-        else goToSection(currentSection - 1);
-      } else if (currentSection === 1 && Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
-        if (deltaX > 0) switchVideo(activeVideoIndex + 1, 'right');
-        else switchVideo(activeVideoIndex - 1, 'left');
+    function typeOnce() {
+      if (charIndex <= heroLine.length) {
+        typedEl.textContent = heroLine.substring(0, charIndex++);
+        setTimeout(typeOnce, 52);
       }
-    }, { passive: true });
+    }
+    typeOnce();
 
-    // Keyboard Up/Down & Left/Right navigation
-    window.addEventListener('keydown', (e) => {
-      if (!portfolioChoiceModal.classList.contains('hidden')) {
-        if (e.key === 'Escape') closePortfolioChoiceModal();
-        return;
-      }
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        e.preventDefault();
-        goToSection(currentSection + 1);
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        e.preventDefault();
-        goToSection(currentSection - 1);
-      } else if (currentSection === 1 && e.key === 'ArrowRight') {
-        switchVideo(activeVideoIndex + 1, 'right');
-      } else if (currentSection === 1 && e.key === 'ArrowLeft') {
-        switchVideo(activeVideoIndex - 1, 'left');
-      }
-    });
+    // Inline video playback (pauses other playing videos, blocks fullscreen)
+    const containers = document.querySelectorAll('[data-video-container]');
 
-    // Navbar & Scroll Cue clicks
-    document.querySelectorAll('.nav-section-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.gotoSection);
-        goToSection(idx);
-      });
-    });
-
-    // =========================================================================
-    // 3. SINGLE ACTIVE INLINE VIDEO SHOWCASE (NO FULLSCREEN, NO MODAL)
-    // =========================================================================
-    let activeVideoIndex = 0;
-    let isSlidingVideo = false;
-    const orbitalStage = document.getElementById('orbitalStage');
-    const videoDots = document.getElementById('videoDots');
-
-    function renderVideoDots() {
-      videoDots.innerHTML = '';
-      PORTFOLIO_CONFIG.videos.forEach((_, idx) => {
-        const dot = document.createElement('button');
-        dot.type = 'button';
-        dot.ariaLabel = `Select video ${idx + 1}`;
-        dot.className = `h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-          idx === activeVideoIndex ? 'w-7 bg-white' : 'w-2 bg-white/20 hover:bg-white/45'
-        }`;
-        dot.addEventListener('click', () => {
-          if (idx === activeVideoIndex || isSlidingVideo) return;
-          switchVideo(idx, idx > activeVideoIndex ? 'right' : 'left');
-        });
-        videoDots.appendChild(dot);
+    function pauseAllVideosExcept(activeVideo) {
+      containers.forEach((container) => {
+        const vid = container.querySelector('video');
+        const btn = container.querySelector('.video-play-overlay');
+        if (vid && vid !== activeVideo && !vid.paused) {
+          vid.pause();
+          btn.classList.remove('hidden');
+          vid.controls = false;
+        }
       });
     }
 
-    function createVideoSlideElement(idx) {
-      const item = PORTFOLIO_CONFIG.videos[idx];
-      const slide = document.createElement('div');
-      slide.className = 'orbital-slide w-full';
+    containers.forEach((container) => {
+      const videoEl = container.querySelector('video');
+      const overlayBtn = container.querySelector('.video-play-overlay');
 
-      const posterAttr = item.thumbnailUrl ? `poster="${item.thumbnailUrl}"` : '';
-      const durationBadgeHtml = item.duration
-        ? `<span class="duration-badge absolute bottom-4 right-5 px-2.5 py-1 rounded-md bg-black/80 border border-white/15 text-[11px] font-medium text-white/85">${item.duration}</span>`
-        : '';
-
-      slide.innerHTML = `
-        <div class="flex items-center justify-between gap-3 mb-4 px-1">
-          <h2 class="text-xl sm:text-3xl font-bold tracking-tight text-white">
-            ${item.title}
-          </h2>
-          <span class="shrink-0 px-3 py-1 rounded-full text-[11px] uppercase tracking-wider font-medium bg-white/[0.04] border border-white/12 text-white/60">
-            ${item.tag}
-          </span>
-        </div>
-
-        <div class="fisheye-frame w-full aspect-video relative group">
-          <video
-            class="inline-showcase-video w-full h-full object-cover bg-black block cursor-pointer"
-            src="${item.videoUrl}"
-            ${posterAttr}
-            preload="metadata"
-            playsinline
-            disablepictureinpicture
-            disableremoteplayback
-            controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"
-          ></video>
-
-          <!-- Custom Center Play Overlay (hides while playing, returns on pause/end) -->
-          <button type="button" aria-label="Play ${item.title}"
-            class="video-play-overlay absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/25 hover:bg-black/15 transition cursor-pointer">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-black/60 border border-white/30 backdrop-blur-md flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:bg-white/20">
-              <svg class="w-7 h-7 text-white translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-            </div>
-
-            ${durationBadgeHtml}
-          </button>
-        </div>
-
-        <p class="mt-4 px-1 text-xs sm:text-sm text-white/50 leading-relaxed max-w-2xl">
-          ${item.description}
-        </p>
-      `;
-
-      const videoEl = slide.querySelector('video');
-      const overlayBtn = slide.querySelector('.video-play-overlay');
-
-      // Block double-click fullscreen & context menu
       videoEl.addEventListener('dblclick', (e) => {
         e.preventDefault();
         e.stopPropagation();
       });
       videoEl.addEventListener('contextmenu', (e) => e.preventDefault());
-
-      // Intercept any programmatic/keyboard fullscreen attempt
       videoEl.addEventListener('fullscreenchange', () => {
-        if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
-        }
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       });
-      videoEl.addEventListener('webkitbeginfullscreen', (e) => {
-        e.preventDefault();
-      });
+      videoEl.addEventListener('webkitbeginfullscreen', (e) => e.preventDefault());
 
-      // Play inline inside the small showcase frame
       overlayBtn.addEventListener('click', () => {
+        pauseAllVideosExcept(videoEl);
         overlayBtn.classList.add('hidden');
         videoEl.controls = true;
         videoEl.play().catch(() => {
@@ -697,101 +676,32 @@
         overlayBtn.classList.remove('hidden');
         videoEl.controls = false;
       });
-
-      return slide;
-    }
-
-    function switchVideo(nextIndex, direction) {
-      if (isSlidingVideo) return;
-      const total = PORTFOLIO_CONFIG.videos.length;
-      const normalizedIndex = (nextIndex + total) % total;
-      if (normalizedIndex === activeVideoIndex) return;
-
-      isSlidingVideo = true;
-      const outgoingSlide = orbitalStage.querySelector('.orbital-slide');
-      if (outgoingSlide) {
-        const oldVideo = outgoingSlide.querySelector('video');
-        if (oldVideo && !oldVideo.paused) oldVideo.pause();
-      }
-
-      const incomingSlide = createVideoSlideElement(normalizedIndex);
-
-      const enterStart = direction === 'right'
-        ? 'translate3d(42%, 14px, 0) scale(0.92) rotate(1.6deg)'
-        : 'translate3d(-42%, 14px, 0) scale(0.92) rotate(-1.6deg)';
-
-      const exitEnd = direction === 'right'
-        ? 'translate3d(-42%, 14px, 0) scale(0.92) rotate(-1.6deg)'
-        : 'translate3d(42%, 14px, 0) scale(0.92) rotate(1.6deg)';
-
-      incomingSlide.style.opacity = '0';
-      incomingSlide.style.transform = enterStart;
-      orbitalStage.appendChild(incomingSlide);
-
-      if (outgoingSlide) {
-        outgoingSlide.classList.add('is-outgoing');
-      }
-
-      // Force reflow before simultaneous orbital transition
-      void incomingSlide.offsetWidth;
-
-      requestAnimationFrame(() => {
-        if (outgoingSlide) {
-          outgoingSlide.style.opacity = '0';
-          outgoingSlide.style.transform = exitEnd;
-        }
-        incomingSlide.style.opacity = '1';
-        incomingSlide.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
-      });
-
-      activeVideoIndex = normalizedIndex;
-      renderVideoDots();
-
-      setTimeout(() => {
-        if (outgoingSlide && outgoingSlide.parentNode) {
-          outgoingSlide.remove();
-        }
-        isSlidingVideo = false;
-      }, 600);
-    }
-
-    document.getElementById('prevVideoBtn').addEventListener('click', () => {
-      switchVideo(activeVideoIndex - 1, 'left');
     });
 
-    document.getElementById('nextVideoBtn').addEventListener('click', () => {
-      switchVideo(activeVideoIndex + 1, 'right');
-    });
-
-    // =========================================================================
-    // 4. FULL PORTFOLIO CHOICE MODAL
-    // =========================================================================
+    // Full Portfolio Modal
+    const portfolioChoiceModal = document.getElementById('portfolioChoiceModal');
     const openFullPortfolioBtn = document.getElementById('openFullPortfolioBtn');
     const closePortfolioChoiceBtn = document.getElementById('closePortfolioChoiceBtn');
 
-    function openPortfolioChoiceModal() {
-      pauseAllInlineVideos();
+    openFullPortfolioBtn.addEventListener('click', () => {
+      pauseAllVideosExcept(null);
       portfolioChoiceModal.classList.remove('hidden');
       portfolioChoiceModal.classList.add('flex');
-    }
+    });
 
     function closePortfolioChoiceModal() {
       portfolioChoiceModal.classList.add('hidden');
       portfolioChoiceModal.classList.remove('flex');
     }
 
-    openFullPortfolioBtn.addEventListener('click', openPortfolioChoiceModal);
     closePortfolioChoiceBtn.addEventListener('click', closePortfolioChoiceModal);
     portfolioChoiceModal.addEventListener('click', (e) => {
       if (e.target === portfolioChoiceModal) closePortfolioChoiceModal();
     });
-
-    // Initialize initial video & Hero animation
-    window.addEventListener('DOMContentLoaded', () => {
-      const initialSlide = createVideoSlideElement(0);
-      orbitalStage.appendChild(initialSlide);
-      renderVideoDots();
-      initHeroReveal();
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !portfolioChoiceModal.classList.contains('hidden')) {
+        closePortfolioChoiceModal();
+      }
     });
   </script>
 </body>
